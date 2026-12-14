@@ -1,0 +1,22 @@
+<svg width="900" height="600" viewBox="0 0 900 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="simGlow" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.4"/>
+      <stop offset="55%" stop-color="#1E3A8A" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#07070B" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="600" fill="#07070B"/>
+  <rect width="900" height="600" fill="url(#simGlow)"/>
+  <!-- Curved racing monitor -->
+  <path d="M160 115 Q450 85 740 115 L740 365 Q450 335 160 365 Z" fill="#0E172A" stroke="#06B6D4" stroke-width="3.5"/>
+  <!-- Telemetry arc -->
+  <path d="M350 280 A 100 100 0 0 1 550 280" stroke="#3B82F6" stroke-width="6" stroke-linecap="round"/>
+  <path d="M350 280 A 100 100 0 0 1 490 190" stroke="#A855F7" stroke-width="6" stroke-linecap="round"/>
+  <!-- Racing Wheel & Rig -->
+  <circle cx="450" cy="410" r="64" fill="#0B0B14" stroke="#38BDF8" stroke-width="8"/>
+  <line x1="392" y1="410" x2="508" y2="410" stroke="#A855F7" stroke-width="7"/>
+  <line x1="450" y1="410" x2="450" y2="468" stroke="#A855F7" stroke-width="7"/>
+  <rect x="330" y="490" width="240" height="70" rx="18" fill="#141B2D" stroke="#06B6D4" stroke-width="2"/>
+  <text x="450" y="320" text-anchor="middle" fill="#BAE6FD" font-family="sans-serif" font-size="15" font-weight="800" letter-spacing="4">PRO RACING SIMULATOR</text>
+</svg>

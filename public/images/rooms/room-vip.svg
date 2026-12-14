@@ -1,0 +1,19 @@
+<svg width="900" height="600" viewBox="0 0 900 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="vipGlow" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#9333EA" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#312E81" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#07070B" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="600" fill="#07070B"/>
+  <rect width="900" height="600" fill="url(#vipGlow)"/>
+  <line x1="80" y1="90" x2="80" y2="430" stroke="#A855F7" stroke-width="5" stroke-linecap="round"/>
+  <line x1="820" y1="90" x2="820" y2="430" stroke="#06B6D4" stroke-width="5" stroke-linecap="round"/>
+  <rect x="130" y="80" width="640" height="315" rx="20" fill="#0D0D18" stroke="#A855F7" stroke-width="3.5"/>
+  <rect x="150" y="100" width="600" height="275" rx="12" fill="#111827"/>
+  <polygon points="450,155 470,195 514,201 482,232 490,276 450,255 410,276 418,232 386,201 430,195" fill="none" stroke="#C084FC" stroke-width="4"/>
+  <text x="450" y="335" text-anchor="middle" fill="#E9D5FF" font-family="sans-serif" font-size="16" font-weight="800" letter-spacing="5">VIP PRIVATE SUITE</text>
+  <rect x="170" y="475" width="560" height="85" rx="26" fill="#1C1833" stroke="#9333EA" stroke-width="2"/>
+  <rect x="250" y="415" width="400" height="40" rx="10" fill="#141428" stroke="#6D28D9" stroke-width="1.5"/>
+</svg>
