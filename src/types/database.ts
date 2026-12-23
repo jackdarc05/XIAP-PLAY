@@ -140,6 +140,34 @@ export interface Review {
   comment: string;
   created_at: string;
   profiles?: Pick<Profile, "full_name" | "avatar_url">;
+  rooms?: Pick<Room, "name">;
+}
+
+export interface MemberStats {
+  totalBookings: number;
+  activeBookings: number;
+  completedBookings: number;
+  cancelledOrExpiredBookings: number;
+  totalHoursPlayed: number;
+  totalSpent: number;
+  totalReviews: number;
+  lastBookingDate: string | null;
+  lastBookingStatus: BookingStatus | null;
+  lastRoomName: string | null;
+  favoriteRoom: string | null;
+}
+
+export interface EnrichedProfile extends Profile {
+  member_stats?: MemberStats;
+}
+
+export interface MemberDetailPayload {
+  profile: Profile;
+  bookings: Booking[];
+  payments: Payment[];
+  reviews: Review[];
+  notifications: Notification[];
+  stats: MemberStats;
 }
 
 export interface AppSettingsMap {

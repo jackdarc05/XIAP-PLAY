@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { StatusBadge } from "@/components/StatusBadge";
+import { AdminMemberMonitor } from "@/components/AdminMemberMonitor";
 import { formatIDR, formatDateID, formatTimeRange } from "@/lib/utils";
 import {
   exportBookingsToExcel,
@@ -32,10 +33,10 @@ import {
 } from "@/lib/exportReports";
 import type {
   Booking,
+  EnrichedProfile,
   Game,
   Notification,
   Payment,
-  Profile,
   Room,
   RoomCategory,
 } from "@/types/database";
@@ -53,7 +54,7 @@ type AdminMenu =
 
 const MENU_ITEMS: Array<{ id: AdminMenu; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "users", label: "Pengguna", icon: Users },
+  { id: "users", label: "Member & User", icon: Users },
   { id: "rooms", label: "Ruangan", icon: DoorOpen },
   { id: "games", label: "Game", icon: Gamepad2 },
   { id: "bookings", label: "Booking", icon: CalendarCheck },
@@ -67,7 +68,7 @@ export default function AdminDashboardPage() {
   const [menu, setMenu] = useState<AdminMenu>("dashboard");
   const [loading, setLoading] = useState(true);
 
-  const [users, setUsers] = useState<Profile[]>([]);
+  const [users, setUsers] = useState<EnrichedProfile[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [games, setGames] = useState<Game[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -195,23 +196,6 @@ export default function AdminDashboardPage() {
       )
     )
     .reduce((sum, b) => sum + b.total_price, 0);
-
-  const handleUpdateUserRole = async (userId: string, role: string) => {
-    const res = await fetch(`/api/users/${userId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role }),
-    });
-    if (res.ok) loadAll();
-    else alert((await res.json()).error || "Gagal mengubah role");
-  };
-
-  const handleDeleteUser = async (userId: string) => {
-    if (!confirm("Hapus pengguna ini secara permanen?")) return;
-    const res = await fetch(`/api/users/${userId}`, { method: "DELETE" });
-    if (res.ok) loadAll();
-    else alert((await res.json()).error || "Gagal menghapus user");
-  };
 
   const handleRoomImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -493,87 +477,110 @@ export default function AdminDashboardPage() {
                     </div>
                   </div>
 
-                  {/* Recent Activities */}
-                  <div className="glass-panel rounded-2xl p-6">
-                    <h2 className="mb-4 font-display text-base font-bold text-white">
-                      Aktivitas Booking Terbaru
-                    </h2>
-                    <div className="divide-y divide-white/10">
-                      {bookings.slice(0, 6).map((b) => (
-                        <div
-                          key={b.id}
-                          className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
-                        >
-                          <div>
-                            <span className="font-mono text-xs text-neon-cyan">
-                              {b.booking_code}
-                            </span>{" "}
-                            <span className="font-semibold text-white">
-                              {b.profiles?.full_name || "Customer"}
-                            </span>{" "}
-                            <span className="text-slate-400">memesan {b.rooms?.name}</span>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <span className="text-xs font-bold text-white">
-                              {formatIDR(b.total_price)}
-                            </span>
-                            <StatusBadge status={b.status} />
-                          </div>
+                  {/* Member Snapshot + Recent Activities */}
+                  <div className="grid gap-6 lg:grid-cols-2">
+                    <div className="glass-panel rounded-2xl p-6">
+                      <div className="mb-4 flex items-center justify-between">
+                        <div>
+                          <h2 className="font-display text-base font-bold text-white">
+                            Pemantauan Member Terdaftar
+                          </h2>
+                          <p className="text-xs text-slate-400">
+                            Member terbaru & total booking masing-masing
+                          </p>
                         </div>
-                      ))}
+                        <button
+                          type="button"
+                          onClick={() => setMenu("users")}
+                          className="rounded-xl border border-neon-purple/40 bg-neon-purple/15 px-3 py-1.5 text-xs font-semibold text-purple-200 transition hover:bg-neon-purple/30"
+                        >
+                          Pantau Semua →
+                        </button>
+                      </div>
+                      <div className="divide-y divide-white/10">
+                        {users
+                          .filter((u) => u.role === "customer")
+                          .slice(0, 5)
+                          .map((m) => (
+                            <div
+                              key={m.id}
+                              className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
+                            >
+                              <div>
+                                <p className="font-semibold text-white">
+                                  {m.full_name}{" "}
+                                  <span
+                                    className={`ml-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                      m.is_active
+                                        ? "bg-emerald-500/15 text-emerald-300"
+                                        : "bg-rose-500/15 text-rose-300"
+                                    }`}
+                                  >
+                                    {m.is_active ? "Aktif" : "Nonaktif"}
+                                  </span>
+                                </p>
+                                <p className="text-xs text-slate-400">
+                                  {m.email} • {m.member_stats?.totalBookings ?? 0} booking ({m.member_stats?.activeBookings ?? 0} aktif)
+                                </p>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-xs font-bold text-gradient-neon">
+                                  {formatIDR(m.member_stats?.totalSpent ?? 0)}
+                                </p>
+                                <p className="text-[10px] text-slate-500">
+                                  {m.member_stats?.totalHoursPlayed ?? 0} jam main
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        {users.filter((u) => u.role === "customer").length === 0 && (
+                          <p className="py-8 text-center text-xs text-slate-500">
+                            Belum ada member customer terdaftar.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="glass-panel rounded-2xl p-6">
+                      <h2 className="mb-4 font-display text-base font-bold text-white">
+                        Aktivitas Booking Terbaru
+                      </h2>
+                      <div className="divide-y divide-white/10">
+                        {bookings.slice(0, 5).map((b) => (
+                          <div
+                            key={b.id}
+                            className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
+                          >
+                            <div>
+                              <span className="font-mono text-xs text-neon-cyan">
+                                {b.booking_code}
+                              </span>{" "}
+                              <span className="font-semibold text-white">
+                                {b.profiles?.full_name || "Customer"}
+                              </span>{" "}
+                              <span className="text-slate-400">memesan {b.rooms?.name}</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="text-xs font-bold text-white">
+                                {formatIDR(b.total_price)}
+                              </span>
+                              <StatusBadge status={b.status} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* 2. PENGGUNA */}
+              {/* 2. MEMBER & PENGGUNA */}
               {menu === "users" && (
-                <div className="glass-panel overflow-x-auto rounded-2xl p-6">
-                  <h2 className="mb-4 font-display text-xl font-bold text-white">
-                    Manajemen Pengguna ({users.length})
-                  </h2>
-                  <table className="w-full min-w-[640px] text-left text-sm">
-                    <thead className="border-b border-white/10 text-xs uppercase text-slate-400">
-                      <tr>
-                        <th className="py-3">Nama</th>
-                        <th className="py-3">Email</th>
-                        <th className="py-3">No. HP</th>
-                        <th className="py-3">Role</th>
-                        <th className="py-3">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/5">
-                      {users.map((u) => (
-                        <tr key={u.id}>
-                          <td className="py-3 font-semibold text-white">{u.full_name}</td>
-                          <td className="py-3 text-slate-300">{u.email}</td>
-                          <td className="py-3 text-slate-400">{u.phone || "-"}</td>
-                          <td className="py-3">
-                            <select
-                              value={u.role}
-                              onChange={(e) => handleUpdateUserRole(u.id, e.target.value)}
-                              className="rounded-lg border border-white/15 bg-obsidian px-2.5 py-1 text-xs text-white"
-                            >
-                              <option value="customer">customer</option>
-                              <option value="operator">operator</option>
-                              <option value="admin">admin</option>
-                            </select>
-                          </td>
-                          <td className="py-3">
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteUser(u.id)}
-                              className="rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/15"
-                              title="Hapus User"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <AdminMemberMonitor
+                  members={users}
+                  onRefresh={loadAll}
+                  onBookingAction={handleBookingAction}
+                />
               )}
 
               {/* 3. RUANGAN */}
